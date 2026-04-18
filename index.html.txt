@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ГРОМВОРКС | Кастомные игровые ПК</title>
+    <style>
+        :root {
+            --bg: #0b0b0f;
+            --panel: #14141c;
+            --card: #1c1c28;
+            --accent: #ff2d2d;
+            --text: #ffffff;
+            --muted: #8a8a9a;
+            --border: #2a2a38;
+            --success: #00e676;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        section { padding: 80px 0; }
+        h2 { font-size: 28px; margin-bottom: 30px; border-left: 4px solid var(--accent); padding-left: 15px; }
+        .btn { background: var(--accent); color: #fff; border: none; padding: 12px 24px; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-block; }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: #fff; }
+
+        /* HEADER */
+        header { position: sticky; top: 0; background: rgba(11,11,15,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 1000; }
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .logo { font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .nav-links a:hover { color: var(--text); }
+        .mobile-menu-btn { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+
+        /* HERO */
+        .hero { text-align: center; padding: 100px 20px; background: radial-gradient(circle at 50% 30%, #2a1010 0%, var(--bg) 60%); }
+        .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 15px; line-height: 1.1; }
+        .hero p { color: var(--muted); max-width: 700px; margin: 0 auto 30px; font-size: 18px; }
+        .hero-btns { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+
+        /* GRID COMMON */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: 0.2s; }
+        .card:hover { border-color: var(--accent); transform: translateY(-4px); }
+        .card-img { height: 180px; background: #1f1f26; display: flex; align-items: center; justify-content: center; color: #444; font-weight: bold; font-size: 14px; }
+        .card-body { padding: 20px; }
+        .tag { background: #222; color: var(--accent); padding: 3px 8px; font-size: 11px; border-radius: 3px; text-transform: uppercase; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+        .price { font-size: 22px; font-weight: 800; margin: 10px 0; }
+        .specs { color: var(--muted); font-size: 13px; margin-bottom: 15px; }
+        .specs div { border-bottom: 1px solid #222; padding: 4px 0; display: flex; justify-content: space-between; }
+
+        /* CONFIGURATOR */
+        .config-wrap { background: var(--panel); padding: 30px; border-radius: 12px; border: 1px solid var(--border); }
+        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .tab { padding: 10px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap; transition: 0.2s; }
+        .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .part-card { background: var(--card); border: 2px solid var(--border); border-radius: 8px; padding: 15px; cursor: pointer; position: relative; transition: 0.2s; }
+        .part-card:hover { border-color: #444; }
+        .part-card.selected { border-color: var(--accent); background: rgba(255,45,45,0.08); }
+        .check { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.2s; color: #fff; font-size: 12px; }
+        .part-card.selected .check { opacity: 1; }
+        .part-brand { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+        .part-name { font-weight: 700; margin: 4px 0; font-size: 14px; }
+        .part-spec { font-size: 12px; color: #666; margin-bottom: 4px; }
+        .part-price { font-weight: 800; color: var(--accent); }
+        
+        .summary { margin-top: 30px; background: #0b0b0f; padding: 20px; border-radius: 8px; border: 1px dashed #333; }
+        .summary-list { list-style: none; }
+        .summary-list li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 14px; }
+        .total-row { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; font-weight: 800; }
+        .total-price { color: var(--success); font-size: 1.4rem; }
+        .action-btns { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .action-btn { flex: 1; padding: 14px; border-radius: 8px; font-weight: 700; text-align: center; text-decoration: none; border: none; cursor: pointer; transition: 0.2s; font-size: 15px; background: var(--accent); color: #fff; }
+        .action-btn.secondary { background: var(--card); border: 1px solid var(--border); }
+        .action-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+        .action-btn.outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+
+        /* ADVANTAGES */
+        .adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .adv { background: var(--panel); padding: 25px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+        .adv-icon { font-size: 32px; margin-bottom: 15px; }
+        .adv h3 { margin-bottom: 10px; }
+        .adv p { color: var(--muted); font-size: 14px; }
+
+        /* FOOTER */
+        footer { background: var(--panel); padding: 50px 0 30px; border-top: 1px solid var(--border); margin-top: 40px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-bottom: 30px; }
+        .footer-col h4 { margin-bottom: 15px; color: var(--accent); }
+        .footer-col p, .footer-col a { color: var(--muted); font-size: 14px; display: block; margin-bottom: 8px; text-decoration: none; }
+        .footer-col a:hover { color: var(--text); }
+        .brands { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; border-top: 1px solid #222; }
+        .copyright { text-align: center; color: #555; font-size: 12px; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero h1 { font-size: 2rem; }
+            .action-btns { flex-direction: column; }
+            .parts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container nav">
+        <div class="logo">ГРОМ<span>ВОРКС</span></div>
+        <nav class="nav-links">
+            <a href="#games">Сборки под игры</a>
+            <a href="#services">Услуги</a>
+            <a href="#configurator">Конфигуратор</a>
+            <a href="#advantages">Преимущества</a>
+            <a href="#contacts">Контакты</a>
+        </nav>
+        <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('active')">☰</button>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <h1>ПК ПОД ЛЮБУЮ ИГРУ.<br>БЕЗ ЛИШНЕГО МАРКЕТИНГА.</h1>
+        <p>От CS2 и Valorant до Cyberpunk 2077 и Stalker 2. Собираем на Nvidia, AMD, Intel. Корпуса Gamemax, Jonsbo, Lian Li. Полные кастомные СЖО с водоблоками Bykski.</p>
+        <div class="hero-btns">
+            <a href="#configurator" class="btn">🛠 Собрать ПК</a>
+            <a href="#games" class="btn btn-outline">🎮 Готовые сборки</a>
+        </div>
+    </div>
+</section>
+
+<section id="games">
+    <div class="container">
+        <h2>🎮 СБОРКИ ПОД ИГРЫ</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-img">[ФОТО: Минимализм/Белый]</div>
+                <div class="card-body">
+                    <span class="tag">Киберспорт</span>
+                    <h3>Counter-Strike 2</h3>
+                    <div class="specs"><div><span>CPU</span><span>Intel i5-12400F</span></div><div><span>GPU</span><span>RTX 4060</span></div><div><span>RAM</span><span>16GB DDR4</span></div></div>
+                    <div class="price">от 78 000 ₽</div>
+                    <button class="btn" style="width:100%" onclick="preFill('CS2', 78000)">Заказать под CS2</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-img">[ФОТО: Индастриал/Тёмный]</div>
+                <div class="card-body">
+                    <span class="tag">Атмосфера</span>
+                    <h3>S.T.A.L.K.E.R. 2</h3>
+                    <div class="specs"><div><span>CPU</span><span>Ryzen 7 7800X3D</span></div><div><span>GPU</span><span>RX 7900 XT</span></div><div><span>COOL</span><span>СЖО 360mm</span></div></div>
+                    <div class="price">от 195 000 ₽</div>
+                    <button class="btn" style="width:100%" onclick="preFill('Stalker 2', 195000)">Заказать под Stalker</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-img">[ФОТО: Неон/RGB]</div>
+                <div class="card-body">
+                    <span class="tag">Ray Tracing</span>
+                    <h3>Cyberpunk 2077</h3>
+                    <div class="specs"><div><span>CPU</span><span>Intel Core i7-14700K</span></div><div><span>GPU</span><span>RTX 4080 SUPER</span></div><div><span>CASE</span><span>Jonsbo / Lian Li</span></div></div>
+                    <div class="price">от 255 000 ₽</div>
+                    <button class="btn" style="width:100%" onclick="preFill('Cyberpunk 2077', 255000)">Заказать под Cyberpunk</button>
+                </div>
+            </div>
+        </div>
+        <p style="color:var(--muted); text-align:center; margin-top:20px;">Не нашёл свою игру? <a href="#configurator" style="color:var(--accent)">Впиши её в конфигуратор</a> — подберём железо вручную.</p>
+    </div>
+</section>
+
+<section id="services" style="background:var(--panel);">
+    <div class="container">
+        <h2>🔧 УСЛУГИ</h2>
+        <div class="grid">
+            <div class="card"><div class="card-body"><h3>Сборка под ключ</h3><p style="color:var(--muted); margin-top:10px">Подбор, кабель-менеджмент, стресс-тесты 12ч, фотоотчёт до отправки.</p></div></div>
+            <div class="card"><div class="card-body"><h3>Кастомная СЖО</h3><p style="color:var(--muted); margin-top:10px">Bykski водоблоки, PETG трубки, фитинги, помпы, тест на герметичность. Полный контур.</p></div></div>
+            <div class="card"><div class="card-body"><h3>ПК в столе / Настенные</h3><p style="color:var(--muted); margin-top:10px">Индивидуальные проекты: встройка в мебель, скрытая проводка, монтаж.</p></div></div>
+            <div class="card"><div class="card-body"><h3>Апгрейд и б/у железо</h3><p style="color:var(--muted); margin-top:10px">Проверка видеокарт/процессоров, замена, экономия до 40% без риска.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="configurator">
+    <div class="container">
+        <h2>⚙️ КОНФИГУРАТОР ГРОМВОРКС</h2>
+        <div class="config-wrap">
+            <div class="tabs" id="tabs"></div>
+            <div class="parts-grid" id="partsGrid"></div>
+            <div class="summary">
+                <ul class="summary-list" id="summaryList"><li style="color:var(--muted)">Выберите компоненты...</li></ul>
+                <div class="total-row">
+                    <span>Итого:</span>
+                    <span class="total-price" id="totalPrice">0 ₽</span>
+                </div>
+                <div class="action-btns">
+                    <a href="#" id="smsBtn" class="action-btn">📩 Отправить SMS с заказом</a>
+                    <a href="#" id="callBtn" class="action-btn secondary">📞 Позвонить мастеру</a>
+                    <button class="action-btn outline" onclick="copyOrder()" style="flex:0.5; min-width: 120px;">📋 Копировать</button>
+                </div>
+                <p style="font-size:12px; color:#555; margin-top:10px; text-align:center">*Цены ориентировочные. Точная смета после консультации. Вкладка «Кастомная СЖО» позволяет выбрать несколько компонентов.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="advantages">
+    <div class="container">
+        <h2>ПОЧЕМУ ГРОМВОРКС</h2>
+        <div class="adv-grid">
+            <div class="adv"><div class="adv-icon">🛡️</div><h3>Честная гарантия</h3><p>12 месяцев на сборку и совместимость. Железо — по гарантии бренда.</p></div>
+            <div class="adv"><div class="adv-icon">🔌</div><h3>Идеальный кабель-менеджмент</h3><p>Никаких висящих проводов. Всё спрятано, продумано, красиво.</p></div>
+            <div class="adv"><div class="adv-icon">⏱️</div><h3>Стресс-тесты 12 часов</h3><p>Prime95, FurMark, OCCT. Отправляем только проверенные системы.</p></div>
+            <div class="adv"><div class="adv-icon">💧</div><h3>Профи в кастомных водах</h3><p>Bykski, Alphacool, Barrow. Hardtube PETG, правильная промывка, нулевые протечки.</p></div>
+        </div>
+    </div>
+</section>
+
+<footer id="contacts">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom:10px">ГРОМ<span>ВОРКС</span></div>
+                <p>Собираем железо, которое работает так же круто, как выглядит.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Навигация</h4>
+                <a href="#games">Готовые сборки</a>
+                <a href="#services">Услуги</a>
+                <a href="#configurator">Конфигуратор</a>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <p id="phoneDisplay">📞 +7 (XXX) XXX-XX-XX</p>
+                <p>📍 Работаю по всей РФ (доставка СДЭК/ПЭК)</p>
+                <p>⏱️ Сборка: 1-5 дней</p>
+            </div>
+        </div>
+        <div class="brands">
+            Работаем с: Nvidia • AMD • Intel • Gamemax • Jonsbo • Lian Li • Bykski • Alphacool • Barrow • Palit • Gigabyte • MSI • DeepCool • Arctic
+        </div>
+        <div class="copyright">© 2026 ГРОМВОРКС. Все права защищены.</div>
+    </div>
+</footer>
+
+<script>
+    // 👇 ВПИШИ СВОЙ НОМЕР ЗДЕСЬ (без + и пробелов)
+    const MY_PHONE = "79001234567"; 
+    document.getElementById('phoneDisplay').textContent = `📞 +7(${MY_PHONE.substring(1,4)}) ${MY_PHONE.substring(4,7)}-${MY_PHONE.substring(7,9)}-${MY_PHONE.substring(9,11)}`;
+
+    // БАЗА КОМПЛЕКТУЮЩИХ (Цены актуальны на 2024-2026)
+    const parts = {
+        cpu: [
+            {id:'i512400f', brand:'Intel', name:'Core i5-12400F', price:11800},
+            {id:'r55600x', brand:'AMD', name:'Ryzen 5 5600X', price:10900},
+            {id:'r77800x3d', brand:'AMD', name:'Ryzen 7 7800X3D', price:32000},
+            {id:'i714700k', brand:'Intel', name:'Core i7-14700K', price:29500}
+        ],
+        gpu: [
+            {id:'rtx4060', brand:'Palit', name:'RTX 4060 8GB', price:29500},
+            {id:'rx7600', brand:'AMD', name:'RX 7600 8GB', price:26000},
+            {id:'rtx4070s', brand:'Gigabyte', name:'RTX 4070 SUPER', price:58000},
+            {id:'rtx4080s', brand:'MSI', name:'RTX 4080 SUPER', price:89000}
+        ],
+        mobo: [
+            {id:'b660m', brand:'MSI', name:'PRO B660M-A DDR4', price:10200},
+            {id:'b650', brand:'Gigabyte', name:'B650M AORUS ELITE', price:12500},
+            {id:'z790', brand:'ASUS', name:'TUF GAMING Z790-PLUS', price:24500}
+        ],
+        ram: [ // Обновлённые цены на ОЗУ
+            {id:'ram16d4', brand:'Kingston', name:'16GB DDR4 3200MHz (2x8)', price:3800},
+            {id:'ram32d4', brand:'G.Skill', name:'32GB DDR4 3600MHz (2x16)', price:7200},
+            {id:'ram32d5', brand:'TeamGroup', name:'32GB DDR5 6000MHz (2x16)', price:9800},
+            {id:'ram32d5x', brand:'G.Skill', name:'32GB DDR5 7200MHz (2x16)', price:14500}
+        ],
+        ssd: [
+            {id:'ssd1tb', brand:'Kingston', name:'1TB NVMe KC3000', price:6200},
+            {id:'ssd2tb', brand:'Samsung', name:'2TB NVMe 980 PRO', price:12500}
+        ],
+        psu: [
+            {id:'psu650', brand:'DeepCool', name:'PK650D 650W Bronze', price:5400},
+            {id:'psu850', brand:'Seasonic', name:'Focus GX-850 80+ Gold', price:11200},
+            {id:'psu1000', brand:'be quiet!', name:'Dark Power 13 1000W', price:18500}
+        ],
+        case: [ // Убран Bukski, добавлены реалистичные корпуса
+            {id:'c-gamemax', brand:'Gamemax', name:'Hero 6 (Airflow)', price:4500},
+            {id:'c-jonsbo', brand:'Jonsbo', name:'Z31 Mesh / D31', price:7800},
+            {id:'c-lianli', brand:'Lian Li', name:'O11 Dynamic EVO', price:14500},
+            {id:'c-custom', brand:'ГРОМВОРКС', name:'Настенный / Встроенный в стол', price:25000}
+        ],
+        cooling_basic: [
+            {id:'cool-air', brand:'ID-COOLING', name:'SE-224-XTS (Башня)', price:2900},
+            {id:'cool-svo240', brand:'DeepCool', name:'LS720 SE 360mm (Готовая)', price:8900},
+            {id:'cool-svo360', brand:'Arctic', name:'Liquid Freezer III 360', price:11500}
+        ],
+        custom_sjo: [ // Многократный выбор для кастомной воды
+            {id:'wb-cpu-bykski', brand:'Bykski', name:'Водоблок CPU (Intel/AMD)', spec:'N-XPR-V3 / MONO-15', price:11500},
+            {id:'wb-gpu-bykski', brand:'Bykski', name:'Водоблок GPU (RTX/RX)', spec:'Под конкретную модель', price:9800},
+            {id:'rad360', brand:'Alphacool', name:'Радиатор 360mm ST30', spec:'Медь, высокая плотность', price:8500},
+            {id:'pump-res', brand:'Barrow', name:'Помпа + Резервуар', spec:'DCP-200 / Combo, тихая', price:12500},
+            {id:'tubing-hard', brand:'Primochill', name:'Трубки Hardtube PETG 14/16', spec:'10 метров, комплект изгибов', price:4200},
+            {id:'fittings', brand:'Bykski', name:'Фитинги компрессионные', spec:'Полный комплект, никель', price:5500},
+            {id:'quick-disc', brand:'Barrow', name:'Быстросъёмы (опция)', spec:'Для лёгкого обслуживания', price:4800},
+            {id:'coolant', brand:'Mayhems', name:'Жидкость + краситель', spec:'1L готовый раствор + антикоррозийка', price:2800},
+            {id:'leak-tester', brand:'ГРОМВОРКС', name:'Тестер герметичности', spec:'Арендуется на 24ч при сборке', price:0}
+        ]
+    };
+
+    const catNames = {cpu:'Процессор', gpu:'Видеокарта', mobo:'Мат. плата', ram:'ОЗУ', ssd:'SSD', psu:'БП', case:'Корпус', cooling_basic:'Воздух/СВО', custom_sjo:'Кастомная СЖО'};
+    const categories = Object.keys(parts);
+    
+    let selected = {}; // Для одиночного выбора
+    let selectedSJO = []; // Для многократного выбора (водянка)
+    let currentTab = 0;
+
+    function renderTabs() {
+        const c = document.getElementById('tabs'); c.innerHTML = '';
+        categories.forEach((cat, i) => {
+            const btn = document.createElement('div');
+            btn.className = `tab ${i===currentTab?'active':''}`;
+            btn.textContent = catNames[cat];
+            btn.onclick = () => { currentTab=i; renderAll(); };
+            c.appendChild(btn);
+        });
+    }
+
+    function renderParts() {
+        const c = document.getElementById('partsGrid'); c.innerHTML = '';
+        const cat = categories[currentTab];
+        const isMulti = (cat === 'custom_sjo');
+        const activeItems = isMulti ? selectedSJO.map(x=>x.id) : (selected[cat]?.id);
+
+        parts[cat].forEach(item => {
+            const card = document.createElement('div');
+            const isActive = activeItems.includes(item.id);
+            card.className = `part-card ${isActive?'selected':''}`;
+            card.innerHTML = `
+                <div class="check">${isActive?'✓':''}</div>
+                <div class="part-brand">${item.brand}</div>
+                <div class="part-name">${item.name}</div>
+                <div class="part-spec">${item.spec || ''}</div>
+                <div class="part-price">${item.price.toLocaleString()} ₽</div>
+            `;
+            card.onclick = () => {
+                if(isMulti) {
+                    const idx = selectedSJO.findIndex(x=>x.id===item.id);
+                    if(idx > -1) selectedSJO.splice(idx, 1);
+                    else selectedSJO.push(item);
+                } else {
+                    selected[cat] = item;
+                }
+                renderAll();
+            };
+            c.appendChild(card);
+        });
+    }
+
+    function updateSummary() {
+        const list = document.getElementById('summaryList'); list.innerHTML = '';
+        let total = 0;
+        let hasItems = false;
+
+        // Одиночные компоненты
+        categories.forEach(cat => {
+            if(cat !== 'custom_sjo' && selected[cat]) {
+                hasItems = true; total += selected[cat].price;
+                addSummaryItem(catNames[cat], selected[cat].name, selected[cat].price);
+            }
+        });
+
+        // Кастомная СЖО (многократный выбор)
+        if(selectedSJO.length > 0) {
+            hasItems = true;
+            selectedSJO.forEach(item => {
+                total += item.price;
+                addSummaryItem(`💧 СЖО`, `${item.name} (${item.brand})`, item.price);
+            });
+        }
+
+        if(!hasItems) list.innerHTML = '<li style="color:var(--muted)">Выберите компоненты...</li>';
+        document.getElementById('totalPrice').textContent = total.toLocaleString() + ' ₽';
+        updateButtons(total);
+    }
+
+    function addSummaryItem(cat, name, price) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${cat}: ${name}</span><span>${price.toLocaleString()} ₽</span>`;
+        document.getElementById('summaryList').appendChild(li);
+    }
+
+    function updateButtons(total) {
+        let msg = "ЗАКАЗ ГРОМВОРКС:\n";
+        categories.forEach(cat => {
+            if(cat !== 'custom_sjo' && selected[cat]) msg += `▪️ ${catNames[cat]}: ${selected[cat].name}\n`;
+        });
+        if(selectedSJO.length > 0) {
+            msg += `💧 КАСТОМНАЯ СЖО:\n`;
+            selectedSJO.forEach(item => msg += `   ▪️ ${item.name} (${item.brand})\n`);
+        }
+        msg += `\n💰 ИТОГО: ${total.toLocaleString()} ₽\n📍 Доставка по РФ. Жду согласования.`;
+        
+        const ua = navigator.userAgent.toLowerCase();
+        const sep = (ua.includes('iphone') || ua.includes('ipad')) ? '&' : '?';
+        document.getElementById('smsBtn').href = `sms:${MY_PHONE}${sep}body=${encodeURIComponent(msg)}`;
+        document.getElementById('callBtn').href = `tel:+${MY_PHONE}`;
+    }
+
+    function renderAll() { renderTabs(); renderParts(); updateSummary(); }
+
+    function preFill(game, price) {
+        document.getElementById('configurator').scrollIntoView({behavior:'smooth'});
+        selected = {}; selectedSJO = [];
+        if(price < 100000) { 
+            selected = { cpu:parts.cpu[0], gpu:parts.gpu[0], mobo:parts.mobo[0], ram:parts.ram[0], ssd:parts.ssd[0], psu:parts.psu[0], case:parts.case[0], cooling_basic:parts.cooling_basic[0] }; 
+        } else if(price < 220000) { 
+            selected = { cpu:parts.cpu[1], gpu:parts.gpu[1], mobo:parts.mobo[1], ram:parts.ram[1], ssd:parts.ssd[0], psu:parts.psu[1], case:parts.case[1], cooling_basic:parts.cooling_basic[1] }; 
+        } else { 
+            selected = { cpu:parts.cpu[3], gpu:parts.gpu[3], mobo:parts.mobo[2], ram:parts.ram[2], ssd:parts.ssd[1], psu:parts.psu[1], case:parts.case[2], cooling_basic:parts.cooling_basic[2] }; 
+        }
+        renderAll();
+    }
+
+    function copyOrder() {
+        const total = Object.values(selected).reduce((s,i)=>s+i.price, 0) + selectedSJO.reduce((s,i)=>s+i.price, 0);
+        let msg = "ЗАКАЗ ГРОМВОРКС:\n";
+        categories.forEach(cat => { if(cat !== 'custom_sjo' && selected[cat]) msg += `▪️ ${catNames[cat]}: ${selected[cat].name}\n`; });
+        if(selectedSJO.length > 0) {
+            msg += `💧 СЖО:\n`;
+            selectedSJO.forEach(i => msg += `   ▪️ ${i.name} (${i.brand})\n`);
+        }
+        msg += `Итого: ${total.toLocaleString()} ₽`;
+        navigator.clipboard.writeText(msg).then(()=>alert('Заказ скопирован! Вставь его в сообщение или сохрани.'));
+    }
+
+    renderAll();
+</script>
+
+</body>
+</html>
